@@ -1,0 +1,687 @@
+================================================================================
+YACHTWAY - BOAT FINANCING HUB + CALCULATOR PAGES
+DEVELOPER IMPLEMENTATION HANDOFF
+================================================================================
+
+These HTML files (*.dc.html) are DESIGN REFERENCES that show intended layout,
+copy, schema, and behavior. They are NOT production code to ship directly.
+Recreate them in the production stack (the yachtway.com site) using its existing
+components, routing, and CMS/templating. Everything below is the spec a
+developer needs to implement without having been in the design conversation.
+
+Apex host convention: all canonical/internal URLs use the non-www apex
+(https://yachtway.com/...). Never www.
+
+
+--------------------------------------------------------------------------------
+1. URL STRUCTURE
+--------------------------------------------------------------------------------
+
+HUB (pillar page)
+  https://yachtway.com/boat-loans/
+  Design file: Boat Financing Hub.dc.html
+
+STANDALONE CALCULATOR PAGES (spokes)
+  https://yachtway.com/boat-loans/loan-calculator
+    Design file: Boat Loan Calculator Page.dc.html
+  https://yachtway.com/boat-loans/affordability-calculator
+    Design file: Boat Affordability Calculator Page.dc.html
+  https://yachtway.com/boat-loans/refinance-calculator
+    Design file: Boat Refinance Calculator Page.dc.html
+
+ARTICLE PAGES (already speced/built as separate design files)
+  /boat-loans/<slug> for each guide (e.g. how-long-are-boat-loans,
+  used-boat-financing, boat-down-payment, etc.)
+
+Each calculator page is a real, separately-routed, server-rendered URL. The
+tabbed calculator embedded on the hub is a convenience widget only; the three
+canonical calculator experiences are the standalone URLs above.
+
+
+--------------------------------------------------------------------------------
+2. CANONICAL TAGS (critical)
+--------------------------------------------------------------------------------
+
+Every calculator page is SELF-CANONICAL. It must point to its own URL, NOT to
+the hub:
+
+  loan-calculator          -> <link rel="canonical" href="https://yachtway.com/boat-loans/loan-calculator">
+  affordability-calculator -> <link rel="canonical" href="https://yachtway.com/boat-loans/affordability-calculator">
+  refinance-calculator     -> <link rel="canonical" href="https://yachtway.com/boat-loans/refinance-calculator">
+  hub                      -> <link rel="canonical" href="https://yachtway.com/boat-loans/">
+
+Do NOT let the tabbed widget on the hub produce query-string URLs
+(e.g. ?tab=refinance) that duplicate the standalone pages. If tab state is
+reflected in the URL, keep it in the fragment (#) or self-canonicalize the hub.
+
+
+--------------------------------------------------------------------------------
+3. PER-PAGE <title> AND META DESCRIPTION
+--------------------------------------------------------------------------------
+
+LOAN CALCULATOR
+  title:       Boat Loan Calculator | YachtWay
+  description: Estimate your monthly boat loan payment. Enter the boat price,
+               down payment, and term to see your payment, total loan amount,
+               and total interest at a disclosed illustration rate.
+
+AFFORDABILITY CALCULATOR
+  title:       Boat Affordability Calculator | YachtWay
+  description: See how much boat you can afford. Enter your income, monthly debt,
+               and down payment to find the boat price your budget supports at a
+               disclosed illustration rate.
+
+REFINANCE CALCULATOR
+  title:       Boat Refinance Calculator | YachtWay
+  description: See whether refinancing your boat loan lowers your payment.
+               Compare your current payment against a new one at a disclosed
+               illustration rate, and find your break-even point.
+
+Also emit Open Graph tags per page: og:type=website, og:title (= title),
+og:description (= description), og:url (= canonical).
+
+
+--------------------------------------------------------------------------------
+4. STRUCTURED DATA (JSON-LD)
+--------------------------------------------------------------------------------
+
+Each calculator page emits ONE <script type="application/ld+json"> containing a
+single @graph with THREE nodes: WebApplication, BreadcrumbList, FAQPage.
+
+Template (substitute {URL}, {NAME}, {CRUMB}, and the FAQ array per page):
+
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "{URL}#application",
+      "url": "{URL}",
+      "name": "{NAME}",                     // e.g. "Boat Loan Calculator"
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "All",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "publisher": { "@type": "Organization", "name": "YachtWay" }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "{URL}#breadcrumb",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Boat loans",
+          "item": "https://yachtway.com/boat-loans/" },
+        { "@type": "ListItem", "position": 2, "name": "{CRUMB}" }
+        // NOTE: the last (current) crumb has NO "item" property.
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "{URL}#faq",
+      "mainEntity": [
+        { "@type": "Question", "name": "<question>",
+          "acceptedAnswer": { "@type": "Answer", "text": "<answer>" } }
+        // one entry per FAQ shown on the page; must match visible copy exactly
+      ]
+    }
+  ]
+}
+
+{CRUMB} values: "Loan calculator", "Affordability calculator",
+"Refinance calculator".
+
+The FAQPage mainEntity MUST mirror the visible FAQ Q&A on each page verbatim
+(Google requires the marked-up FAQ to be visible on-page). The exact copy lives
+in the design files' FAQ sections - copy it 1:1.
+
+HUB PAGE schema: emits a BreadcrumbList (Home -> Boat loans) plus the hub's
+FAQPage. The visible hub breadcrumb "Boat loans" must be a real <a href>.
+
+
+--------------------------------------------------------------------------------
+5. VISIBLE BREADCRUMBS (must be real anchors)
+--------------------------------------------------------------------------------
+
+On each calculator page, render a visible breadcrumb above the H1:
+
+  <a href="/boat-loans/">Boat loans</a>  ›  <span>{CRUMB}</span>
+
+- First crumb is a genuine <a href="/boat-loans/"> (real link, crawlable).
+- Current crumb is plain text (no link), matching the schema.
+- This reciprocates the hub -> spoke -> hub link graph.
+
+
+--------------------------------------------------------------------------------
+6. PAGE ANATOMY (each standalone calculator page)
+--------------------------------------------------------------------------------
+
+Top to bottom:
+  1. Sticky header: YachtWay logo (links to /boat-loans/) + "Get pre-qualified"
+     button -> https://yachtway.com/boat-loans/get-pre-qualified (apex prequal
+     page, same domain; see section 9 for the UTM params).
+  2. Breadcrumb (section 5).
+  3. Eyebrow "MARINE FINANCING" (uppercase, letter-spaced), H1 (the calculator
+     name), and a 1-2 sentence intro paragraph.
+  4. The interactive calculator widget (the same component used on the hub, in
+     the corresponding mode). Full width of the content column.
+  5. "How it works" body: 3 <h2> sections with paragraphs (unique long-form copy
+     - see design file; this is the fuller treatment that does NOT appear on the
+     hub, so hub and spoke are not duplicate content).
+  6. "Frequently Asked Questions" <h2> + the FAQ list (matches FAQPage schema).
+  7. Descriptive return link: "See all boat financing guides and calculators"
+     -> /boat-loans/  (real anchor, not a bare "Back").
+  8. Footer with legal disclosures (section 9).
+
+CONTENT SEPARATION RULE: the hub embeds only the widget + brief framing. The
+long-form how-it-works + FAQ copy lives ONLY on the standalone pages. Keep it
+that way to avoid hub/spoke duplicate content.
+
+
+--------------------------------------------------------------------------------
+7. INTERNAL LINKING
+--------------------------------------------------------------------------------
+
+HUB -> SPOKES:
+  Below the embedded calculator on the hub there is ONE contextual "Learn more"
+  link that changes with the active calculator tab, sitting at the bottom of the
+  calculator's input card (with a top divider). It points to the canonical URL
+  of the currently-selected calculator:
+     loan tab          -> "Learn more about the boat loan calculator"
+                          https://yachtway.com/boat-loans/loan-calculator
+     affordability tab -> "Learn more about boat affordability"
+                          https://yachtway.com/boat-loans/affordability-calculator
+     refinance tab     -> "Learn more about refinancing your boat loan"
+                          https://yachtway.com/boat-loans/refinance-calculator
+
+  IMPORTANT crawlability note: because only the active tab's link is in the DOM
+  at a time, a JS-off crawler sees only one of the three from the hub. In
+  production, ALSO expose all three calculator URLs as static links somewhere in
+  the hub's server-rendered HTML (e.g. the "Keep going"/related grid, footer, or
+  an always-present list) so every spoke has a crawlable path independent of JS.
+
+SPOKES -> HUB:
+  Breadcrumb first crumb + the bottom "See all boat financing guides and
+  calculators" link both point to /boat-loans/.
+
+SPOKES <-> ARTICLES:
+  The hub's related grid links calculators and guide articles to each other; keep
+  those reciprocal links in production.
+
+
+--------------------------------------------------------------------------------
+8. CALCULATOR COMPONENT BEHAVIOR
+--------------------------------------------------------------------------------
+
+One component, three modes: loan | affordability | refinance. Design file:
+Calculator.dc.html. On the hub it runs in a tabbed "hub" mode; on each standalone
+page it is locked to that page's single mode (no tabs).
+
+Global rules:
+  - Illustration rate: ALL payment math uses a 6.5% fixed annual rate for
+    illustration. This is NOT a live rate and NOT a quote. Never display any
+    other rate as if it were offered. Copy shown: "Estimates use a 6.5 percent
+    annual rate for illustration. Your actual rate is set by your lender."
+  - Loan minimum: $50,000 (YachtWay EasyFund minimum).
+  - Cash back (LOAN and AFFORDABILITY modes only): up to $5,000, computed as 0.3%
+    of the loan amount capped at $5,000, applies only to loans >= $50,000, paid
+    when the loan closes and funds. It is an ESTIMATE, not a guarantee. The exact
+    figure is revealed only after the user enters an email.
+  - Below the $50k minimum (loan/affordability), show the "cash back does not
+    apply yet" note instead of a figure.
+  - REFINANCE mode shows NO cash back: no figure, no below-minimum note, and no
+    cash back copy anywhere in the refinance result. Cash back is paid only when a
+    new purchase loan closes and funds, so it does not apply to refinancing. The
+    refinance result still surfaces the pre-qualify CTA once inputs are complete.
+
+LOAN mode:
+  Inputs: boat purchase price, down payment (% chips 10/20/other or $ custom),
+  loan term (years, 5-20). Outputs: estimated monthly payment, total loan amount,
+  total interest. Standard amortization over term months at 6.5%.
+
+AFFORDABILITY mode:
+  Inputs: annual income, existing monthly debt, down payment %, term, optional
+  target monthly payment. Capacity uses a 43% debt-to-income limit. If target
+  payment is blank, use full capacity at 43% DTI; if a lower target is entered,
+  size the price to that target. Output: supported boat price + DTI note +
+  sample boats near the price (after email).
+
+REFINANCE mode:
+  Inputs: current loan balance, current rate (%), years remaining, proposed new
+  term, proposed new rate (%). Outputs: new estimated monthly payment, current
+  monthly payment, monthly/annual savings; full savings breakdown + break-even
+  after email.
+  ** GATING (do not skip): do NOT compute or display a current payment or any
+     savings until balance > 0 AND current rate > 0 AND new rate > 0. A blank
+     rate must NOT be treated as 0% (which would fabricate a payment from
+     principal-only and show phantom "savings" that are really just term
+     extension). Until all three are present, show:
+        Current monthly payment: "Not yet calculated"
+        Monthly savings:         "Enter balance and both rates"
+
+
+--------------------------------------------------------------------------------
+9. ANALYTICS / ATTRIBUTION (carried from existing pages)
+--------------------------------------------------------------------------------
+
+  - Google tag (gtag.js): container GT-W6XWRZC on every page.
+  - gclid capture: on load, read ?gclid from the URL and store it in a cookie
+    scoped to domain=.yachtway.com, path=/, 90-day expiry, SameSite=Lax, so ad
+    attribution persists into the prequal flow. The prequal now lives on the apex
+    (https://yachtway.com/boat-loans/get-pre-qualified), so this is a same-domain
+    hand-off, not a cross-domain one.
+  - Pre-qualify CTA target (per calculator, with campaign = the slug):
+    https://yachtway.com/boat-loans/get-pre-qualified?utm_source=yachtway&utm_medium=calculator&utm_campaign=<slug>
+    (The embedded hub calculator uses utm_medium=financing_hub.)
+  - Pre-qualify page (/boat-loans/get-pre-qualified) is a CONVERSION flow, not an
+    SEO page: it MUST send <meta name="robots" content="noindex,follow">, be
+    EXCLUDED from sitemap.xml, and be routed on the backend to the prequal
+    application (it is not one of the static calculator/guide pages). A
+    self-referential canonical is fine; do not point its canonical elsewhere.
+
+
+--------------------------------------------------------------------------------
+10. DESIGN TOKENS
+--------------------------------------------------------------------------------
+
+Fonts:
+  Manrope (500/600/700/800) - all UI and copy.
+  Material Symbols Outlined - icons (chevron_right, arrow_forward, arrow_back,
+  info, etc.).
+
+Colors:
+  #040011  near-black headings
+  #260754  primary purple (buttons, result panel base, active states)
+  #150330  result panel gradient end (linear-gradient(160deg,#260754,#150330))
+  #6a519a  muted purple (links, eyebrows)
+  #cfc1e0  light purple on dark
+  #494550 / #3a3742  body/secondary text
+  #8a8594  tertiary text / breadcrumb muted
+  #f8f9fa  page background
+  #ffffff  cards
+  #e2e8f0  card borders / dividers
+  #e2d9f2  soft purple border (return link)
+  #86efac  positive/savings green (on dark)
+  #ffb4a8  negative/increase red (on dark)
+  #1a0b33  tooltip background
+
+Radii: cards 24px, inner controls/inputs 12px, chips 12px, pills for nav.
+Shadows: cards 0 20px 40px -22px rgba(38,7,84,.12);
+         result panel 0 24px 50px -18px rgba(38,7,84,.45).
+Layout: content column max-width ~1000px (body copy sections ~760px), fluid
+        padding clamp(20px,4vw,48px).
+
+STYLE NOTE (house rule): no em dashes (—) anywhere in copy or code. Use periods,
+commas, colons, or semicolons. En dashes in numeric ranges are fine.
+
+
+--------------------------------------------------------------------------------
+11. DESIGN FILES IN THIS PROJECT
+--------------------------------------------------------------------------------
+
+  Boat Financing Hub.dc.html            - hub / pillar page
+  Boat Loan Calculator Page.dc.html     - /boat-loans/loan-calculator
+  Boat Affordability Calculator Page.dc.html - /boat-loans/affordability-calculator
+  Boat Refinance Calculator Page.dc.html- /boat-loans/refinance-calculator
+  Calculator.dc.html                    - the shared calculator widget (3 modes)
+  *.Article.dc.html                     - the guide article pages
+  (images are inlined into each page as data URIs; no web-images/ folder here)
+  site/                                 - mirrored local-review copies
+
+The FULL, exact copy (intros, how-it-works sections, FAQ Q&A, disclosures) must
+be taken verbatim from these design files. This document specifies structure and
+behavior; the design files are the source of truth for wording.
+
+================================================================================
+
+
+--------------------------------------------------------------------------------
+12. FULL RENDERED JSON-LD (copy per page, verbatim)
+--------------------------------------------------------------------------------
+
+### LOAN CALCULATOR  (https://yachtway.com/boat-loans/loan-calculator)
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://yachtway.com/boat-loans/loan-calculator#application",
+      "url": "https://yachtway.com/boat-loans/loan-calculator",
+      "name": "Boat Loan Calculator",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "All",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "YachtWay"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://yachtway.com/boat-loans/loan-calculator#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Boat loans",
+          "item": "https://yachtway.com/boat-loans/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Loan calculator"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://yachtway.com/boat-loans/loan-calculator#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How is my boat loan payment calculated?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The calculator uses standard amortization: the loan amount, the number of months in your term, and a 6.5 percent annual rate used for illustration. The result is an estimate, not a quote."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What interest rate does the calculator use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It uses a 6.5 percent annual rate for illustration only. Your actual rate is set by your lender."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the minimum boat loan amount?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The YachtWay EasyFund loan minimum is $50,000."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How long can a boat loan be?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Terms on this calculator range from 5 to 20 years. A longer term lowers your monthly payment and raises the total interest you pay."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does using this calculator affect my credit score?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The calculator is an estimate tool. Pre-qualification, when you choose to start it, uses a soft credit check with no impact on your score."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is cash back and how much is it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Cash back is based on your loan amount, up to $5,000, and is paid when your loan closes and funds. It is an estimate, not a guarantee, and applies to loans of $50,000 or more."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+
+### AFFORDABILITY CALCULATOR  (https://yachtway.com/boat-loans/affordability-calculator)
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://yachtway.com/boat-loans/affordability-calculator#application",
+      "url": "https://yachtway.com/boat-loans/affordability-calculator",
+      "name": "Boat Affordability Calculator",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "All",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "YachtWay"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://yachtway.com/boat-loans/affordability-calculator#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Boat loans",
+          "item": "https://yachtway.com/boat-loans/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Affordability calculator"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://yachtway.com/boat-loans/affordability-calculator#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How much boat can I afford on my income?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Enter your annual income, your existing monthly debt, and a down payment percentage. The calculator applies a 43 percent debt-to-income limit to find the payment you can support, then returns the boat price that payment buys at a 6.5 percent illustration rate over the term you choose."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What debt-to-income ratio should I aim for?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A ratio at or below 36 percent, including the new boat payment, is comfortable. Up to 43 percent is workable but tighter. Higher than that is worth reconsidering."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much down payment do I need?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A larger down payment percentage raises the boat price your supported payment can buy. There is no single required figure, so use the calculator to test 10, 20, and 30 percent."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a longer term let me afford more boat?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. A longer term lowers the monthly payment, which raises the supported price, but it also raises the total interest you pay over the life of the loan."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the minimum loan amount?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The YachtWay EasyFund loan minimum is $50,000."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+
+### REFINANCE CALCULATOR  (https://yachtway.com/boat-loans/refinance-calculator)
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": "https://yachtway.com/boat-loans/refinance-calculator#application",
+      "url": "https://yachtway.com/boat-loans/refinance-calculator",
+      "name": "Boat Refinance Calculator",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "All",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "YachtWay"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": "https://yachtway.com/boat-loans/refinance-calculator#breadcrumb",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Boat loans",
+          "item": "https://yachtway.com/boat-loans/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Refinance calculator"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://yachtway.com/boat-loans/refinance-calculator#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does refinancing a boat loan work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A new loan pays off your current one. You then make payments on the new loan, ideally at a lower rate or on a term that suits you better."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "When should I refinance my boat loan?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Refinancing tends to make sense when rates have improved since you borrowed, or when a different term fits your cash flow. Use the calculator to compare scenarios at the illustration rate."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Will a longer term always lower my payment?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A longer term usually lowers the monthly payment, but it can raise the total interest you pay over the life of the loan. The breakdown shows both figures."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What rate does the refinance calculator assume?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It uses a 6.5 percent annual rate for illustration. Your actual rate is set by your lender."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a minimum loan amount?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The YachtWay EasyFund loan minimum is $50,000."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+
+================================================================================
+
+
+--------------------------------------------------------------------------------
+13. GUIDE ARTICLES, DOWNLOADABLE GUIDE, AND RECENT CHANGES
+--------------------------------------------------------------------------------
+
+ARTICLE PAGES (12). Each is a server-rendered /boat-loans/<slug> page. Slugs and
+design files:
+  how-much-boat-can-i-afford        Boat Affordability Article.dc.html
+  down-payment                      Boat Down Payment Article.dc.html
+  monthly-cost                      Boat Loan Cost Article.dc.html
+  term-length                       Boat Loan Term Article.dc.html
+  timeline                          Boat Loan Timeline Article.dc.html
+  refinance                         Boat Refinance Article.dc.html
+  pay-cash-or-finance-a-boat        Cash or Finance Article.dc.html
+  charter-financed-boat             Charter Financed Boat Article.dc.html
+  credit-score                      Credit Score Article.dc.html
+  marine-survey                     Marine Survey Article.dc.html
+  prequalification-vs-application   Prequalification vs Application Article.dc.html
+  used-boat-financing               Used Boat Financing Article.dc.html
+Each article emits an Article + BreadcrumbList + FAQPage @graph, is
+self-canonical to its slug, and embeds the shared Calculator widget in the mode
+noted in its design file. Take all copy and FAQ Q&A verbatim from the design
+files (visible FAQ must match FAQPage markup 1:1).
+
+DOWNLOADABLE MARINE FINANCING GUIDE.
+  - Design files: Marine Financing Guide.dc.html (screen) and
+    Marine Financing Guide-print.dc.html (print/PDF-optimized layout).
+  - Every article AND the hub render a "Marine Financing Guide" download banner
+    (design file GuideDownloadBanner.dc.html) directly ABOVE the FAQ. It is one
+    shared component; change copy/link in one place.
+  - In production the banner must link to the hosted PDF at
+    https://yachtway.com/boat-loans/marine-financing-guide.pdf (generate the PDF
+    from the print design file, or wire the button to the real asset path). In
+    the design/review build it opens the print layout in a new tab as a stand-in.
+  - On click it fires dataLayer.push({ event: 'Marine Guide PDF Downloaded' }).
+    Keep that event.
+  - Schema: each page that shows the banner also emits a DigitalDocument node for
+    the guide, referenced from that page's Article node via "hasPart". The
+    DigitalDocument url is the hosted PDF above. (Design files use a page-scoped
+    #downloadable-guide @id; if you prefer one canonical guide entity across the
+    hub, give every reference the same absolute @id instead.)
+
+SURVEYOR-BODY TOOLTIPS (Marine Survey article). The acronyms SAMS and NAMS in the
+"Survey & sea trial" step have inline definitions on hover/focus, with a tap
+modal fallback on touch. Preserve the expansions:
+  SAMS = Society of Accredited Marine Surveyors
+  NAMS = National Association of Marine Surveyors
+
+MARKETPLACE LINK. The affordability calculator result CTA "See boats in my
+budget" points to the apex home https://www.yachtway.com (NOT /boats, which is a
+redirect). Loan and refinance results show only the pre-qualify CTA.
+
+RUNTIME / ASSETS IN THIS PACKAGE. These design files render through a small
+runtime helper (support.js) plus two web components (image-slot.js, doc-page.js);
+all three are included. In THIS build every image is inlined directly into each
+page as an optimized data URI (photos downscaled to <=1400px JPEG, logo as PNG,
+badges as SVG), so there is no web-images/ folder to deploy and images render on
+any static host (GitHub Pages included) regardless of path structure. The
+original full-resolution assets still live in web-images/ at the project root and
+in the review build. To preview locally, serve the folder over http (e.g. any
+static server) so the component fetches resolve; opening a file directly over
+file:// will block those fetches. NONE of this runtime is meant to ship to
+production; rebuild the
+pages in the yachtway.com stack per sections 1-12.
+
+================================================================================

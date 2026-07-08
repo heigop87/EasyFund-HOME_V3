@@ -1,0 +1,107 @@
+[
+  {
+    "path": "/boat-loans/",
+    "file": "Boat Financing Hub.dc.html",
+    "canonical": "https://yachtway.com/boat-loans/",
+    "priority": "1.0"
+  },
+  {
+    "path": "/boat-loans/loan-calculator",
+    "file": "Boat Loan Calculator Page.dc.html",
+    "canonical": "https://yachtway.com/boat-loans/loan-calculator",
+    "priority": "0.9"
+  },
+  {
+    "path": "/boat-loans/affordability-calculator",
+    "file": "Boat Affordability Calculator Page.dc.html",
+    "canonical": "https://yachtway.com/boat-loans/affordability-calculator",
+    "priority": "0.9"
+  },
+  {
+    "path": "/boat-loans/refinance-calculator",
+    "file": "Boat Refinance Calculator Page.dc.html",
+    "canonical": "https://yachtway.com/boat-loans/refinance-calculator",
+    "priority": "0.9"
+  },
+  {
+    "path": "/boat-loans/how-much-boat-can-i-afford",
+    "file": "Boat Affordability Article.dc.html",
+    "canonical": "https://yachtway.com/boat-loans/how-much-boat-can-i-afford",
+    "priority": "0.8"
+  },
+  {
+    "path": "/boat-loans/down-payment",
+    "file": "Boat Down Payment Article.dc.html",
+    "canonical": "https://yachtway.com/boat-loans/down-payment",
+    "priority": "0.8"
+  },
+  {
+    "path": "/boat-loans/monthly-cost",
+    "file": "Boat Loan Cost Article.dc.html",
+    "canonical": "https://yachtway.com/boat-loans/monthly-cost",
+    "priority": "0.8"
+  },
+  {
+    "path": "/boat-loans/term-length",
+    "file": "Boat Loan Term Article.dc.html",
+    "canonical": "https://yachtway.com/boat-loans/term-length",
+    "priority": "0.8"
+  },
+  {
+    "path": "/boat-loans/timeline",
+    "file": "Boat Loan Timeline Article.dc.html",
+    "canonical": "https://yachtway.com/boat-loans/timeline",
+    "priority": "0.8"
+  },
+  {
+    "path": "/boat-loans/refinance",
+    "file": "Boat Refinance Article.dc.html",
+    "canonical": "https://yachtway.com/boat-loans/refinance",
+    "priority": "0.8"
+  },
+  {
+    "path": "/boat-loans/pay-cash-or-finance-a-boat",
+    "file": "Cash or Finance Article.dc.html",
+    "canonical": "https://yachtway.com/boat-loans/pay-cash-or-finance-a-boat",
+    "priority": "0.8"
+  },
+  {
+    "path": "/boat-loans/charter-financed-boat",
+    "file": "Charter Financed Boat Article.dc.html",
+    "canonical": "https://yachtway.com/boat-loans/charter-financed-boat",
+    "priority": "0.7"
+  },
+  {
+    "path": "/boat-loans/credit-score",
+    "file": "Credit Score Article.dc.html",
+    "canonical": "https://yachtway.com/boat-loans/credit-score",
+    "priority": "0.8"
+  },
+  {
+    "path": "/boat-loans/marine-survey",
+    "file": "Marine Survey Article.dc.html",
+    "canonical": "https://yachtway.com/boat-loans/marine-survey",
+    "priority": "0.8"
+  },
+  {
+    "path": "/boat-loans/prequalification-vs-application",
+    "file": "Prequalification vs Application Article.dc.html",
+    "canonical": "https://yachtway.com/boat-loans/prequalification-vs-application",
+    "priority": "0.7"
+  },
+  {
+    "path": "/boat-loans/used-boat-financing",
+    "file": "Used Boat Financing Article.dc.html",
+    "canonical": "https://yachtway.com/boat-loans/used-boat-financing",
+    "priority": "0.8"
+  },
+  {
+    "path": "/boat-loans/get-pre-qualified",
+    "file": null,
+    "canonical": "https://yachtway.com/boat-loans/get-pre-qualified",
+    "dynamic": true,
+    "noindex": true,
+    "sitemap": false,
+    "note": "Conversion flow routed to the prequal application on the backend; noindex, excluded from sitemap."
+  }
+]

@@ -1,0 +1,21 @@
+# Clean-URL rewrites for /boat-loans/ taxonomy
+RewriteEngine On
+RewriteRule ^boat-loans/loan-calculator/?$ /Boat\ Loan\ Calculator\ Page.dc.html [L]
+RewriteRule ^boat-loans/affordability-calculator/?$ /Boat\ Affordability\ Calculator\ Page.dc.html [L]
+RewriteRule ^boat-loans/refinance-calculator/?$ /Boat\ Refinance\ Calculator\ Page.dc.html [L]
+RewriteRule ^boat-loans/how-much-boat-can-i-afford/?$ /Boat\ Affordability\ Article.dc.html [L]
+RewriteRule ^boat-loans/down-payment/?$ /Boat\ Down\ Payment\ Article.dc.html [L]
+RewriteRule ^boat-loans/monthly-cost/?$ /Boat\ Loan\ Cost\ Article.dc.html [L]
+RewriteRule ^boat-loans/term-length/?$ /Boat\ Loan\ Term\ Article.dc.html [L]
+RewriteRule ^boat-loans/timeline/?$ /Boat\ Loan\ Timeline\ Article.dc.html [L]
+RewriteRule ^boat-loans/refinance/?$ /Boat\ Refinance\ Article.dc.html [L]
+RewriteRule ^boat-loans/pay-cash-or-finance-a-boat/?$ /Cash\ or\ Finance\ Article.dc.html [L]
+RewriteRule ^boat-loans/charter-financed-boat/?$ /Charter\ Financed\ Boat\ Article.dc.html [L]
+RewriteRule ^boat-loans/credit-score/?$ /Credit\ Score\ Article.dc.html [L]
+RewriteRule ^boat-loans/marine-survey/?$ /Marine\ Survey\ Article.dc.html [L]
+RewriteRule ^boat-loans/prequalification-vs-application/?$ /Prequalification\ vs\ Application\ Article.dc.html [L]
+RewriteRule ^boat-loans/used-boat-financing/?$ /Used\ Boat\ Financing\ Article.dc.html [L]
+
+# Pre-qualify is a dynamic conversion flow served by the application backend
+# (noindex, excluded from sitemap.xml). Do NOT rewrite it to a static file:
+# /boat-loans/get-pre-qualified  ->  prequal app (server-side)

@@ -1,0 +1,21 @@
+# Clean-URL rewrites: /boat-loans/<slug>  ->  source file (200 = serve in place)
+/boat-loans/    /Boat%20Financing%20Hub.dc.html    200
+/boat-loans/loan-calculator    /Boat%20Loan%20Calculator%20Page.dc.html    200
+/boat-loans/affordability-calculator    /Boat%20Affordability%20Calculator%20Page.dc.html    200
+/boat-loans/refinance-calculator    /Boat%20Refinance%20Calculator%20Page.dc.html    200
+/boat-loans/how-much-boat-can-i-afford    /Boat%20Affordability%20Article.dc.html    200
+/boat-loans/down-payment    /Boat%20Down%20Payment%20Article.dc.html    200
+/boat-loans/monthly-cost    /Boat%20Loan%20Cost%20Article.dc.html    200
+/boat-loans/term-length    /Boat%20Loan%20Term%20Article.dc.html    200
+/boat-loans/timeline    /Boat%20Loan%20Timeline%20Article.dc.html    200
+/boat-loans/refinance    /Boat%20Refinance%20Article.dc.html    200
+/boat-loans/pay-cash-or-finance-a-boat    /Cash%20or%20Finance%20Article.dc.html    200
+/boat-loans/charter-financed-boat    /Charter%20Financed%20Boat%20Article.dc.html    200
+/boat-loans/credit-score    /Credit%20Score%20Article.dc.html    200
+/boat-loans/marine-survey    /Marine%20Survey%20Article.dc.html    200
+/boat-loans/prequalification-vs-application    /Prequalification%20vs%20Application%20Article.dc.html    200
+/boat-loans/used-boat-financing    /Used%20Boat%20Financing%20Article.dc.html    200
+
+# Pre-qualify is a dynamic conversion flow served by the application backend
+# (noindex, excluded from sitemap.xml). Do NOT rewrite it to a static file.
+# /boat-loans/get-pre-qualified  ->  prequal app (server-side)
